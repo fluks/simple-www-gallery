@@ -138,6 +138,8 @@ function getSibling(filename, direction) {
 function addLinksToButtons(elem) {
     const previousImage = document.querySelector('#previous-image');
     const nextImage = document.querySelector('#next-image');
+    const showNormal = document.querySelector('#show-normal');
+    showNormal.href = elem.src;
 
     // Remove any existing listeners first
     previousImage.replaceWith(previousImage.cloneNode(true));

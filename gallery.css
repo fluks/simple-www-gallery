@@ -64,6 +64,12 @@ a {
   padding: 50px 0px 50px 50px;
 }
 
+#show-normal {
+  left: 0%;
+  top: 0px;
+  margin: 20px 0px 0px 10px;
+}
+
 /* Desktop, or mouse. */
 @media (hover:hover) {
   .fullscreen-on a {
