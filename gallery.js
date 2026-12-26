@@ -1,9 +1,11 @@
 const
     CLASS_FULLSCREEN = 'fullscreen',
     CLASS_FULLSCREEN_ON = 'fullscreen-on',
-    g_imagesContainer = document.querySelector('#images-container');
+    g_imagesContainer = document.querySelector('#images-container'),
+    g_showMoreButton = document.querySelector('#show-more');
 let g_isMouseTimeoutSet = false,
-    g_mouseTimeout;
+    g_mouseTimeout,
+    g_medias;
 
 function getFilename(url) {
     const urlParts = url.pathname.split('/');
@@ -73,15 +75,11 @@ async function getMedias(links) {
     return medias.filter(l => l);
 }
 
-async function loadMedias(url, mediaWidth) {
+async function loadMedias(url, mediaWidth, nMedias) {
     const baseURL = getBaseURL(url);
     const links = await getLinks(baseURL);
-    const medias = await getMedias(links);
-
-    medias.forEach(m => {
-        const media = createMedia(m, mediaWidth);
-        g_imagesContainer.appendChild(media);
-    });
+    g_medias = await getMedias(links);
+    addMedias(nMedias, mediaWidth);
 }
 
 function linkClickHandler(ev, elem) {
@@ -169,7 +167,11 @@ async function load() {
     const url = new URL(location);
     const params = url.searchParams;
     const mediaWidth = params.get('width');
-    await loadMedias(url, mediaWidth);
+    const nMedias = parseInt(params.get('number') || 0);
+    if (nMedias !== 0) {
+        g_showMoreButton.style.display = 'initial';
+    }
+    await loadMedias(url, mediaWidth, nMedias);
 
     const filename = params.get('media');
     if (filename) {
@@ -252,6 +254,21 @@ function keydownHandler(ev) {
     }
 }
 
+function addMedias(nMedias, mediaWidth) {
+    g_medias.splice(0, nMedias || g_medias.length).forEach(m => {
+        const media = createMedia(m, mediaWidth);
+        g_imagesContainer.appendChild(media);
+    });
+}
+
+function showMoreMedias() {
+    const url = new URL(location);
+    const params = url.searchParams;
+    const mediaWidth = params.get('width');
+    const nMedias = parseInt(params.get('number') || 0);
+    addMedias(nMedias, mediaWidth);
+}
+
 if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
         document.querySelector(`.${CLASS_FULLSCREEN}`)?.classList.add('zoom');
@@ -260,4 +277,5 @@ if (window.visualViewport) {
 
 document.addEventListener('DOMContentLoaded', load);
 g_imagesContainer.addEventListener('click', imageClickHandler);
+g_showMoreButton.addEventListener('click', showMoreMedias);
 document.addEventListener('keydown', keydownHandler);
