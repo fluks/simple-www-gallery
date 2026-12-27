@@ -1,0 +1,20 @@
+{
+  "name": "simple-www-gallery",
+  "description": "Simple gallery website to publish images and videos. I want to keep this rather simple. At least nothing server side. Perhaps JavaScript can have more functionality. It should be very easy from having images to have some sort of image gallery on web.",
+  "main": "gallery.js",
+  "scripts": {
+    "run-python": "python3 -m http.server",
+    "run-ruby": "ruby -run -e httpd . -p 8000",
+    "run-busybox-httpd": "mkdir cgi-bin; cat <<'EOF' > cgi-bin/index.cgi\n#!/bin/sh\nprintf 'Content-type: text/html\\n\\n'\necho '<html><body>'\nfor f in ../*; do\n  echo \"<a href=\\\"./$f\\\">$f</a>\"\ndone\necho '</body></html>'\nEOF\nchmod 775 cgi-bin/index.cgi && busybox httpd -vfp 8000",
+    "lint": "eslint gallery.js"
+  },
+  "author": "fluks",
+  "license": "GPL-3.0",
+
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.5",
+    "@eslint/js": "^9.39.4",
+    "eslint": "^10.4.1",
+    "jsdoc": "^4.0.5"
+  }
+}
