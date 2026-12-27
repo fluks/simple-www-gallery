@@ -13,7 +13,7 @@ function getFilename(url) {
     return urlParts[urlParts.length - 1];
 }
 
-function createMedia(media, width) {
+function createMedia(media, width, loadAllMedias) {
     const div = document.createElement('div');
     let element;
     if (media.type === 'image') {
@@ -27,6 +27,9 @@ function createMedia(media, width) {
     }
     element.classList.add('media');
     element.setAttribute('data-filename', getFilename(new URL(media.url)));
+    if (loadAllMedias) {
+        element.setAttribute('data-load-all-medias', '1');
+    }
     element.setAttribute('title', media.url);
     if (width) {
         element.style.width = `${width}px`;
@@ -75,11 +78,11 @@ async function getMedias(links) {
     return medias.filter(l => l);
 }
 
-async function loadMedias(url, mediaWidth, nMedias) {
+async function loadMedias(url, mediaWidth, nMedias, filename) {
     const baseURL = getBaseURL(url);
     const links = await getLinks(baseURL);
     g_medias = await getMedias(links);
-    addMedias(nMedias, mediaWidth);
+    addMedias(nMedias, mediaWidth, filename);
 }
 
 function linkClickHandler(ev, elem) {
@@ -171,9 +174,9 @@ async function load() {
     if (nMedias !== 0) {
         g_showMoreButton.style.display = 'initial';
     }
-    await loadMedias(url, mediaWidth, nMedias);
-
     const filename = params.get('media');
+    await loadMedias(url, mediaWidth, nMedias, filename);
+
     if (filename) {
         const elem = document.querySelector(`[data-filename="${filename}"]`);
         if (elem) {
@@ -217,6 +220,14 @@ function imageClickHandler(e) {
 
         url.searchParams.delete('media');
 
+        // Current media only was loaded at first. Remove it and load all medias.
+        if (el.getAttribute('data-load-all-medias')) {
+            g_imagesContainer.querySelectorAll('.media').forEach(i => i.remove());
+            const mediaWidth = url.searchParams.get('width');
+            const nMedias = parseInt(url.searchParams.get('number') || 0);
+            addMedias(nMedias, mediaWidth);
+        }
+
         el.scrollIntoView();
     }
     // Fullscreen on.
@@ -254,11 +265,20 @@ function keydownHandler(ev) {
     }
 }
 
-function addMedias(nMedias, mediaWidth) {
-    g_medias.splice(0, nMedias || g_medias.length).forEach(m => {
-        const media = createMedia(m, mediaWidth);
-        g_imagesContainer.appendChild(media);
-    });
+function addMedias(nMedias, mediaWidth, filename) {
+    if (filename) {
+        const m = g_medias.find(m => m.url.endsWith(filename));
+        if (m) {
+            const media = createMedia(m, mediaWidth, true);
+            g_imagesContainer.appendChild(media);
+        }
+    }
+    else {
+        g_medias.splice(0, nMedias || g_medias.length).forEach(m => {
+            const media = createMedia(m, mediaWidth);
+            g_imagesContainer.appendChild(media);
+        });
+    }
 }
 
 function showMoreMedias() {
