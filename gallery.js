@@ -159,7 +159,7 @@ function addLinksToButtons(elem) {
         { once: true });
 
      // Has mouse
-    if (!window.matchMedia("(any-hover: none)").matches) {
+    if (!window.matchMedia('(any-hover: none)').matches) {
         if (!g_isMouseTimeoutSet) {
             fadeButtons();
         }
