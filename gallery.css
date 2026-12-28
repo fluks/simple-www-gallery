@@ -92,6 +92,11 @@ a, #options {
   display: none;
 }
 
+/* Leave the pagination button's inline display setting intact outside fullscreen. */
+.fullscreen-on ~ #show-more {
+  display: none !important;
+}
+
 /* Desktop, or mouse. */
 @media (hover:hover) {
   .fullscreen-on a {
