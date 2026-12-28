@@ -287,6 +287,9 @@ function showMoreMedias() {
     const mediaWidth = params.get('width');
     const nMedias = parseInt(params.get('number') || 0);
     addMedias(nMedias, mediaWidth);
+    if (g_medias.length === 0) {
+        g_showMoreButton.style.display = 'none';
+    }
 }
 
 if (window.visualViewport) {
