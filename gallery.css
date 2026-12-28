@@ -40,9 +40,17 @@
   display: block;
 }
 
-a {
+a, #options {
   cursor: pointer;
   color: blue;
+}
+
+#options {
+  display: none;
+  position: fixed;
+  right: 10px;
+  top: 10px;
+  font-weight: bold;
 }
 
 .fullscreen-on a {
@@ -107,5 +115,9 @@ a {
   .zoom {
     width: auto !important;
     height: auto !important;
+  }
+
+  #options {
+    display: initial;
   }
 }
